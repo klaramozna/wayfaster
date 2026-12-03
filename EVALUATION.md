@@ -102,7 +102,10 @@ outputs/infer_best/trav_map_000001.npz
 ...
 ```
 
-Each file contains a `trav` array with shape `(2, X, Y)`:
+Each file contains a `trav` array with shape `(2, X, Y)`, the world-frame
+`pose=[x, y, yaw]` of the latest input frame, and a `sequence_id` identifying
+the recording. The pose metadata is written only by inference and does not
+change the dataset, training batches, or checkpoint format.
 
 - Channel `0`: `mu`
 - Channel `1`: `nu`
@@ -124,7 +127,34 @@ outputs/infer_best/png/
 
 Each PNG shows the predicted `mu` and `nu` bird's-eye-view maps.
 
-## 6. Compare Checkpoints
+## 6. View Global Prediction Mosaics
+
+Run inference without `--max_batches` to cover the full validation set, then
+stitch the local maps into one world-frame top-down image per recording:
+
+```bash
+python scripts/infer.py \
+  --cfg_file configs/temporal_model.yaml \
+  --checkpoint "checkpoints/checkpoint_epoch=0-valid_loss=0.2040.ckpt" \
+  --output_dir outputs/infer_best \
+  --device cuda
+
+python scripts/visualize_global_predictions.py outputs/infer_best
+```
+
+The mosaics are saved under `outputs/infer_best/global_png/`. Each contains
+separate `mu` and `nu` panels. The base colormap shows prediction values from
+0 to 1; amber marks prediction-covered cells outside the recorded travel
+corridor, cyan marks the robot's traveled corridor, and dark gray marks areas
+with no prediction coverage. Start and end poses are also marked. Adjust the
+highlighted corridor width with `--visited-radius-m`.
+
+This is a qualitative visualization: WayFASTER is trained mainly on labels
+along the robot path, so values away from that path are model predictions, not
+ground-truth traversability measurements. Existing `.npz` files created before
+pose metadata was added must be regenerated with `scripts/infer.py`.
+
+## 7. Compare Checkpoints
 
 Run the evaluation command once for each checkpoint you want to compare. For
 example:

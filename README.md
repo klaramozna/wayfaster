@@ -74,6 +74,15 @@ python3 scripts/evaluate.py --cfg_file configs/temporal_model.yaml --checkpoint 
 
 Both scripts load the configuration via `configs/temporal_model.yaml`, construct the dataset, load the checkpoint and run the model on the validation split. Use `--device cpu` to force CPU execution.
 
+### Traversability-based control
+
+The sampling-based MPC core described in the WayFASTER paper is implemented
+in `wayfaster/control/traversability_mpc.py`. It consumes a predicted `mu`/`nu`
+map and a local reference path, then returns the first velocity command from
+the lowest-cost sampled trajectory. See [CONTROL.md](CONTROL.md) for usage and
+the checkpoint/runtime integration boundary. A ROS node still needs to connect
+the live model inputs and output command topic for the target robot.
+
 ### Debugging with Weights & Biases
 
 This project leverages Weights & Biases (wandb) for comprehensive experiment tracking and debugging.
